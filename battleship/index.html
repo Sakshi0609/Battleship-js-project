@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battleship</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+
+<div class="wrapper">
+  <header>
+    <h1>BATTLESHIP</h1>
+    <p class="subtitle">Naval Combat Simulation</p>
+  </header>
+
+  <div id="status-bar">Initializing fleet...</div>
+
+  <div class="boards-row">
+    <!-- Enemy Board -->
+    <div class="board-section">
+      <div class="board-title">Enemy Waters — Click to Attack</div>
+      <div class="grid-outer">
+        <div class="grid-labels" id="enemy-col-labels"></div>
+        <div class="grid-labels-side" id="enemy-row-labels"></div>
+        <div class="grid-wrap">
+          <canvas id="enemy-canvas" width="360" height="360"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Player Board -->
+    <div class="board-section">
+      <div class="board-title">Your Fleet</div>
+      <div class="grid-outer">
+        <div class="grid-labels" id="player-col-labels"></div>
+        <div class="grid-labels-side" id="player-row-labels"></div>
+        <div class="grid-wrap">
+          <canvas id="player-canvas" width="360" height="360"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fleet status panels -->
+  <div class="boards-row" style="gap: 28px; margin-bottom: 12px;">
+    <div class="fleet-status" id="enemy-fleet-status"></div>
+    <div class="fleet-status" id="player-fleet-status"></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <button id="new-game-btn" class="primary">New Game</button>
+  </div>
+
+  <!-- Attack log -->
+  <div id="log"></div>
+</div>
+
+<!-- ── Placement Overlay ─────────────────────────────────────── -->
+<div class="phase-overlay hidden" id="place-overlay">
+  <div class="phase-title">Deploy Your Fleet</div>
+  <div class="phase-text">
+    Click to place each ship. Press <kbd>R</kbd> or click Rotate to change orientation.
+  </div>
+  <div class="ship-queue" id="ship-queue"></div>
+
+  <div class="grid-outer" style="padding-left:20px;">
+    <div class="grid-labels" id="place-col-labels"></div>
+    <div class="grid-labels-side" id="place-row-labels"></div>
+    <div class="place-canvas-wrap">
+      <canvas id="place-canvas" width="360" height="360"></canvas>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+    <button id="rotate-btn">Rotate (R)</button>
+    <button id="random-place-btn">Randomize</button>
+    <button id="random-start-btn" class="primary">Random &amp; Start</button>
+  </div>
+</div>
+
+<!-- ── Win Screen ────────────────────────────────────────────── -->
+<div class="win-screen hidden" id="win-screen">
+  <div class="win-title" id="win-title">VICTORY</div>
+  <div class="phase-text" id="win-text"></div>
+  <div class="stats-row" id="win-stats"></div>
+  <button id="play-again-btn" class="primary">Play Again</button>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

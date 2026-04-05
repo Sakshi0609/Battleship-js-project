@@ -1,0 +1,418 @@
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ocean: #0a1628;
+  --ocean-light: #0d1f3c;
+  --ocean-mid: #112244;
+  --grid-line: rgba(0, 180, 255, 0.15);
+  --hit: #ff4444;
+  --miss: rgba(180, 220, 255, 0.35);
+  --ship: #2a6496;
+  --ship-hit: #8b0000;
+  --accent: #00d4ff;
+  --accent2: #ff6b35;
+  --text: #cce8ff;
+  --text-dim: #5a8ab0;
+  --border: rgba(0, 180, 255, 0.3);
+  --cell: 36px;
+}
+
+body {
+  background: var(--ocean);
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 8px 32px;
+  overflow-x: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(0,100,180,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(0,60,120,0.06) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrapper {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 920px;
+}
+
+/* ── Header ─────────────────────────────────────────────────── */
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(22px, 4vw, 38px);
+  font-weight: 900;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  text-shadow: 0 0 24px rgba(0,212,255,0.35);
+  margin-bottom: 4px;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* ── Status Bar ──────────────────────────────────────────────── */
+#status-bar {
+  text-align: center;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  min-height: 22px;
+  margin-bottom: 14px;
+  transition: color 0.3s;
+}
+
+/* ── Board Layout ────────────────────────────────────────────── */
+.boards-row {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.board-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.board-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+/* ── Grid ────────────────────────────────────────────────────── */
+.grid-outer {
+  position: relative;
+  padding-left: 20px;
+}
+
+.grid-labels {
+  display: grid;
+  grid-template-columns: 20px repeat(10, var(--cell));
+  font-size: 9px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-bottom: 2px;
+}
+
+.grid-labels-side {
+  display: grid;
+  grid-template-rows: repeat(10, var(--cell));
+  position: absolute;
+  left: 0;
+  top: 22px;
+  font-size: 9px;
+  color: var(--text-dim);
+  text-align: center;
+  align-items: center;
+  width: 18px;
+}
+
+.grid-wrap {
+  position: relative;
+  border: 1px solid var(--border);
+  background: rgba(0,20,50,0.6);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.grid-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent calc(var(--cell) - 1px),
+      var(--grid-line) calc(var(--cell) - 1px),
+      var(--grid-line) var(--cell)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent calc(var(--cell) - 1px),
+      var(--grid-line) calc(var(--cell) - 1px),
+      var(--grid-line) var(--cell)
+    );
+  pointer-events: none;
+  z-index: 5;
+}
+
+canvas {
+  display: block;
+  cursor: crosshair;
+}
+
+/* ── Fleet Status ────────────────────────────────────────────── */
+.fleet-status {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 11px;
+  min-width: 140px;
+}
+
+.fleet-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.ship-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  transition: opacity 0.4s;
+}
+
+.ship-status-row.sunk {
+  opacity: 0.25;
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+.ship-icon {
+  display: flex;
+  gap: 2px;
+}
+
+.ship-icon span {
+  width: 9px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--ship);
+  display: inline-block;
+  transition: background 0.3s;
+}
+
+.ship-icon span.hit {
+  background: var(--hit);
+}
+
+/* ── Controls ────────────────────────────────────────────────── */
+.controls {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+button {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--accent);
+  padding: 8px 18px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.1s;
+  text-transform: uppercase;
+}
+
+button:hover {
+  background: rgba(0,180,255,0.1);
+  border-color: var(--accent);
+}
+
+button:active {
+  transform: scale(0.97);
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: rgba(0,180,255,0.12);
+}
+
+/* ── Log ─────────────────────────────────────────────────────── */
+#log {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: center;
+  max-height: 72px;
+  overflow: hidden;
+  line-height: 1.9;
+}
+
+.entry { animation: fadeIn 0.3s ease; }
+.hit-log { color: var(--hit); }
+.miss-log { color: var(--text-dim); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Placement Overlay ───────────────────────────────────────── */
+.phase-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,10,25,0.93);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 20px;
+}
+
+.phase-overlay.hidden { display: none; }
+
+.phase-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(18px, 4vw, 28px);
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+}
+
+.phase-text {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: center;
+  max-width: 400px;
+  line-height: 1.9;
+}
+
+.ship-queue {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ship-queue-item {
+  display: flex;
+  gap: 2px;
+  opacity: 0.35;
+  transition: opacity 0.3s;
+  cursor: default;
+}
+
+.ship-queue-item.active { opacity: 1; }
+.ship-queue-item.done   { opacity: 0.12; }
+
+.ship-queue-item span {
+  width: 11px;
+  height: 11px;
+  border-radius: 1px;
+  background: var(--accent);
+  display: inline-block;
+}
+
+.place-canvas-wrap {
+  position: relative;
+  border: 1px solid var(--border);
+  background: rgba(0,20,50,0.8);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.place-canvas-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent calc(var(--cell) - 1px),
+      var(--grid-line) calc(var(--cell) - 1px),
+      var(--grid-line) var(--cell)
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent calc(var(--cell) - 1px),
+      var(--grid-line) calc(var(--cell) - 1px),
+      var(--grid-line) var(--cell)
+    );
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* ── Win Screen ──────────────────────────────────────────────── */
+.win-screen {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,10,25,0.96);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  animation: fadeIn 0.5s ease;
+}
+
+.win-screen.hidden { display: none; }
+
+.win-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(26px, 6vw, 52px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.win-title.player {
+  color: var(--accent);
+  text-shadow: 0 0 32px rgba(0,212,255,0.45);
+}
+
+.win-title.enemy {
+  color: var(--hit);
+  text-shadow: 0 0 32px rgba(255,68,68,0.45);
+}
+
+.stats-row {
+  display: flex;
+  gap: 24px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  :root { --cell: 30px; }
+  #enemy-canvas, #player-canvas, #place-canvas {
+    width: 300px !important;
+    height: 300px !important;
+  }
+}
